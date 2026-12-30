@@ -1,0 +1,4 @@
+/.metadata/
+activemq-deployment-kompose.yaml
+activemq-service-kompose.yaml
+*.jar

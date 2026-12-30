@@ -1,0 +1,9 @@
+docker build -t payment-system:latest --build-arg JAR_FILE=payment-system-0.0.1-SNAPSHOT.jar .
+
+docker build -t broker-system:latest --build-arg JAR_FILE=broker-system-0.0.1-SNAPSHOT.jar .
+
+docker build -t fraudcheck-system:latest --build-arg JAR_FILE=fraudcheck-system-0.0.1-SNAPSHOT.jar .
+
+docker build -t payment-system1:latest --build-arg JAR_FILE=payment-system1-0.0.1-SNAPSHOT.jar .
+
+docker build -f <path-to-custom-dockerfile> -t <your-image-name>:<tag> <build-context>

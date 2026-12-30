@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration scan="true" scanPeriod="30 seconds">
+	
+	    <!-- File Appender -->
+    <appender name="AUDIT_FILE" class="ch.qos.logback.core.FileAppender">
+        <file>/logs/audit.log</file>
+        <append>true</append>
+        <encoder>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg action=%X{action}, paymentStatus=%X{paymentStatus}, user=%X{user}, service=%X{service}, correlationId=%X{correlationId}, details=%X{details}%n</pattern>
+        </encoder>
+    </appender>
+    
+    	    <!-- File Appender -->
+    <appender name="APP_FILE" class="ch.qos.logback.core.FileAppender">
+        <file>/logs/app.log</file>
+        <append>true</append>
+        <encoder>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg action=%X{action}, paymentStatus=%X{paymentStatus}, user=%X{user}, service=%X{service}, correlationId=%X{correlationId}, details=%X{details}%n</pattern>
+        </encoder>
+    </appender>
+
+	<!-- Console Appender -->
+	<appender name="Console" class="ch.qos.logback.core.ConsoleAppender">
+		<encoder>
+			<pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg %X%n</pattern>
+		</encoder>
+	</appender>
+
+	<!-- Logger for AUDIT -->
+	<logger name="AUDIT" level="INFO" additivity="false">
+		<appender-ref ref="Console" />
+		<appender-ref ref="AUDIT_FILE" />
+	</logger>
+
+	<!-- Root logger for application logs -->
+	<root level="INFO">
+		<appender-ref ref="Console" />
+		<appender-ref ref="APP_FILE" />
+	</root>
+</configuration>
+

@@ -1,0 +1,31 @@
+version: '3.8'
+services:
+  activemq:
+    image: rmohr/activemq:latest
+    container_name: activemq
+    ports:
+      - "61616:61616"
+      - "8161:8161"
+
+  payment-system:
+    image: payment-system
+    container_name: payment-system
+    depends_on:
+      - activemq
+      - broker-system
+    environment:
+      CAMEL_ACTIVEMQ_BROKER_URL: tcp://activemq:61616
+      SPRING_ACTIVEMQ_BROKER_URL: tcp://activemq:61616
+    ports:
+      - "9090:9090"
+
+  broker-system:
+    image: broker-system
+    container_name: broker-system
+    depends_on:
+      - activemq
+    environment:
+      CAMEL_ACTIVEMQ_BROKER_URL: tcp://activemq:61616
+      SPRING_ACTIVEMQ_BROKER_URL: tcp://activemq:61616
+    ports:
+      - "8090:8090"

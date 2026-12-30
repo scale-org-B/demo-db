@@ -1,0 +1,97 @@
+version: '3.8'
+services:
+
+  redis-cache:
+    image: redis:7
+    container_name: redis-cache
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+
+  activemq:
+    image: rmohr/activemq:latest
+    container_name: activemq
+    ports:
+      - "61616:61616"
+      - "8161:8161"
+
+  payment-system:
+    build:
+      context: .
+      dockerfile: DockerfilePaymentSystem
+    image: nlmontes/payment-system:latest
+    container_name: payment-system
+    depends_on:
+      - activemq
+      - broker-service
+      - redis-cache
+    environment:
+      CAMEL_ACTIVEMQ_BROKER_URL: tcp://activemq:61616
+      SPRING_ACTIVEMQ_BROKER_URL: tcp://activemq:61616
+      REDIS_HOST: redis-cache
+      REDIS_PORT: 6379
+    ports:
+      - "9090:9090"
+    volumes:
+      - logs-payment:/logs
+
+  broker-service:
+    build:
+      context: .
+      dockerfile: DockerfileBrokerService
+    image: nlmontes/broker-service:latest
+    container_name: broker-service
+    depends_on:
+      - activemq
+    environment:
+      CAMEL_ACTIVEMQ_BROKER_URL: tcp://activemq:61616
+      SPRING_ACTIVEMQ_BROKER_URL: tcp://activemq:61616
+    ports:
+      - "8090:8090"
+    volumes:
+      - logs-broker:/logs
+
+  fraudcheck-system:
+    build:
+      context: .
+      dockerfile: DockerfileFraudCheckSystem
+    image: nlmontes/fraudcheck-system:latest
+    container_name: fraudcheck-system
+    depends_on:
+      - activemq
+    environment:
+      CAMEL_ACTIVEMQ_BROKER_URL: tcp://activemq:61616
+      SPRING_ACTIVEMQ_BROKER_URL: tcp://activemq:61616
+    ports:
+      - "6060:6060"
+    volumes:
+      - logs-fraudcheck:/logs
+
+  payment-system1:
+    build:
+      context: .
+      dockerfile: DockerfilePaymentSystem1
+    image: nlmontes/payment-system1:latest
+    container_name: payment-system1
+    depends_on:
+      - activemq
+      - broker-service
+    environment:
+      CAMEL_ACTIVEMQ_BROKER_URL: tcp://activemq:61616
+      SPRING_ACTIVEMQ_BROKER_URL: tcp://activemq:61616
+      BROKER_URL: http://broker-service:8090
+      BROKER_URL_FULL: http://broker-service:8090/camel/pps-in
+    ports:
+      - "7070:7070"
+    volumes:
+      - logs-payment1:/logs
+volumes:
+  logs-payment:
+  logs-broker:
+  logs-fraudcheck:
+  logs-payment1:
